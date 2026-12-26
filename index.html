@@ -9,7 +9,7 @@ main{padding:28px 4vw;max-width:1600px;margin:0 auto}h1{font-size:clamp(36px,6vw
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.bar input{flex:1 1 200px}.on{border-color:var(--y)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:36px 14px}
 .still{position:relative;width:100%;min-height:0;aspect-ratio:16/9;background:#111;display:flex;align-items:flex-end;padding:14px;overflow:hidden;font-weight:800;font-size:24px;line-height:1.05;color:#777}
-.still img~*{display:none}.still:has(img)::after{content:attr(data-t);position:absolute;left:0;bottom:0;padding:3px 8px;background:#000c;color:#fff;font:600 12px Archivo,sans-serif}.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.still img~*{display:none}.still:has(img)::after{content:attr(data-t);position:absolute;left:0;bottom:0;padding:3px 8px;background:#000c;color:#fff;font:600 12px Archivo,sans-serif}.still{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.still img[src*=ytimg]{transform:scale(1.34)}#box{position:fixed;inset:0;z-index:20;background:#000e;display:flex;align-items:center;justify-content:center}#box img{max-width:94vw;max-height:90vh}.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 h3{font-size:22px;line-height:1.15;margin-top:10px}.m{color:#a3a3a3;font-size:14px}.act{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:8px;font-size:14px}.act select,.act button{padding:5px 8px}
 .list .grid{display:block}.list article{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:12px 0;border-top:1px solid #333}.list h3{margin:0;font-size:18px}.list .still{font-size:14px;padding:8px}
 @media(max-width:600px){.list article{grid-template-columns:110px 1fr}main{padding-top:20px}}
@@ -28,7 +28,6 @@ const TIT={1:'Toy Story 5',2:'The Wild Robot',4:'KPop Demon Hunters',7:'Avatar: 
 const fr=(v,n,q)=>`https://i.ytimg.com/vi/${v}/${q}${n}.jpg`;
 // fotogramas reales del tráiler; si no hay versión HD, usa la estándar
 function hd(i){if(i.naturalWidth<=120&&i.src.includes('maxres'))i.src=i.src.replace('maxres','hq')}
-function frames(c){const v=YT[c.id];return v?`<div class="act"><a class="acc" target="_blank" href="https://www.youtube.com/watch?v=${v}">Ver tráiler</a></div>`:''}
 const STEAM={10:1888930,22:1245620,23:2246340,24:1174180,25:1086940,64:424840,78:774361,79:493200,90:606150,108:683320,127:1057090};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('No se pudo guardar')}};
 let S=load('portal',{int:{},est:{},add:[],fav:{},img:{},key:''}),tmdb=load('tmdb4',{}),live=[],tt=load('tmdbt4',{}),tab='Ofertas',view='grid',F={q:'',co:'',ci:'',z:'',i:'',s:'',junior:true};
@@ -77,7 +76,7 @@ const sel=(k,label,opts)=>`<select data-f="${k}" aria-label="${label}"><option v
 const uniq=a=>[...new Set(a)].filter(Boolean).sort((a,b)=>a.localeCompare(b));
 const match=c=>(!F.q||(c.n+' '+c.ci+' '+c.co).toLowerCase().includes(F.q.toLowerCase()))&&(!F.co||parts(c.co).includes(F.co))&&(!F.ci||parts(c.ci).includes(F.ci))&&(!F.z||c.z===F.z)&&(!F.i||c.i===F.i)&&(!F.s||c.s.includes(F.s));
 function still(c){const v=YT[c.id];const u=S.img[c.id]||c.u||(v&&fr(v,2,'maxres'))||(STEAM[c.id]&&`https://cdn.cloudflare.steamstatic.com/steam/apps/${STEAM[c.id]}/header.jpg`)||tmdb[c.id];const t=TIT[c.id]||tt[c.id]||P[c.id]||c.p||c.n;return `<div class="still" data-id="${c.id}" data-t="${esc(t)}">${esc(t)}${u?`<img loading="lazy" src="${esc(u)}" alt="${esc(t)}" onload="hd(this)" onerror="this.remove()">`:''}</div>`}
-function card(c){return `<article><div>${still(c)}${frames(c)}</div><div><h3>${esc(c.n)}</h3><div class="m">${esc(c.ci)}${c.co?', '+esc(c.co):''} | ${c.z}<br>${esc(c.s)}${prodOf(c)?'<br>Producción: '+esc(prodOf(c)):''}</div><div class="act"><select data-int="${c.id}" aria-label="Interés">${['Sin valorar',...INT].map(o=>`<option ${c.i===o?'selected':''}>${o}</option>`).join('')}</select><select data-est="${c.id}" aria-label="Estado">${['Sin contactar','Candidatura enviada','Entrevista','Respondido','Descartado'].map(o=>`<option ${S.est[c.id]===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="act"><a class="acc" target="_blank" href="${li(c.n,parts(c.co)[0])}">Ofertas en LinkedIn</a>${c.w?`<a target="_blank" href="${esc(/^http/.test(c.w)?c.w:'https://'+c.w)}">Web</a>`:''}<a target="_blank" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent((P[c.id]||c.n)+' still')}">Más stills</a><label class="acc">Poner still<input type="file" accept="image/*" data-img="${c.id}" hidden></label></div></div></article>`}
+function card(c){return `<article><div>${still(c)}</div><div><h3>${esc(c.n)}</h3><div class="m">${esc(c.ci)}${c.co?', '+esc(c.co):''} | ${c.z}<br>${esc(c.s)}${prodOf(c)?'<br>Producción: '+esc(prodOf(c)):''}</div><div class="act"><select data-int="${c.id}" aria-label="Interés">${['Sin valorar',...INT].map(o=>`<option ${c.i===o?'selected':''}>${o}</option>`).join('')}</select><select data-est="${c.id}" aria-label="Estado">${['Sin contactar','Candidatura enviada','Entrevista','Respondido','Descartado'].map(o=>`<option ${S.est[c.id]===o?'selected':''}>${o}</option>`).join('')}</select></div><div class="act"><a class="acc" target="_blank" href="${li(c.n,parts(c.co)[0])}">Ofertas en LinkedIn</a>${c.w?`<a target="_blank" href="${esc(/^http/.test(c.w)?c.w:'https://'+c.w)}">Web</a>`:''}</div></div></article>`}
 const url=u=>/^http/.test(u)?u:'https://'+u;
 const link=u=>u&&/\.\w/.test(u)?`<a target="_blank" href="${esc(url(u))}">${esc(u.replace(/^https?:\/\//,'').slice(0,45))}</a>`:esc(u);
 const opt=(list,v)=>list.map(o=>`<option ${v===o?'selected':''}>${o}</option>`).join('');
@@ -164,6 +163,16 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  else if(d.est){S.est[d.est]=t.value;keep()}
  else if(d.img&&t.files[0]){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=640;c.height=640*im.height/im.width;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.img[d.img]=c.toDataURL('image/jpeg',.75);keep();render()};im.src=URL.createObjectURL(t.files[0])}});
 document.addEventListener('input',e=>{if(e.target.dataset.f==='q'){F.q=e.target.value;const p=e.target.selectionStart;render();const i=$('[data-f=q]');i.focus();i.setSelectionRange(p,p)}});
+// clic: tráiler o imagen grande. Clic derecho (en el móvil, mantener pulsado): cambiar el still
+function pickStill(id){const f=document.createElement('input');f.type='file';f.accept='image/*';
+ f.onchange=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=640;c.height=360;const k=Math.max(640/im.width,360/im.height),w=im.width*k,ht=im.height*k;c.getContext('2d').drawImage(im,(640-w)/2,(360-ht)/2,w,ht);S.img[id]=c.toDataURL('image/jpeg',.75);keep();render()};im.src=URL.createObjectURL(f.files[0])};f.click()}
+let start=0,y0=0,held=false;
+document.addEventListener('touchstart',e=>{start=Date.now();y0=e.touches[0].clientY;held=false},{passive:true});
+document.addEventListener('touchend',e=>{const s=e.target.closest('.still');if(s&&Date.now()-start>600&&Math.abs(e.changedTouches[0].clientY-y0)<10){held=true;e.preventDefault();pickStill(s.dataset.id)}},{passive:false});
+document.addEventListener('contextmenu',e=>{const s=e.target.closest('.still');if(!s)return;e.preventDefault();if(!e.pointerType||e.pointerType==='mouse')pickStill(s.dataset.id)});
+document.addEventListener('click',e=>{if(e.target.closest('#box'))return e.target.closest('#box').remove();const s=e.target.closest('.still');if(!s||held)return;const id=s.dataset.id,img=s.querySelector('img');
+ if(YT[id]&&!S.img[id])window.open('https://www.youtube.com/watch?v='+YT[id],'_blank');
+ else if(img){const d=document.createElement('div'),big=document.createElement('img');d.id='box';big.src=img.src.replace('/w780/','/original/');d.append(big);document.body.append(d)}});
 render();sync();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 </script></html>
