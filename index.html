@@ -5,7 +5,7 @@
 a{color:inherit}button,input,select{font:inherit;color:#fff;background:#000;border:1px solid #333;padding:9px 12px}button{cursor:pointer}:focus-visible{outline:2px solid var(--y)}
 header{position:sticky;top:0;z-index:5;background:#000;border-bottom:2px solid var(--y);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;padding:10px 4vw}
 .logo{color:var(--y);font-weight:800;font-size:22px}nav{display:flex;gap:20px}nav button{border:0;padding:4px 0;font-weight:600}nav .on,.acc{color:var(--y)}
-main{padding:28px 4vw}h1{font-size:clamp(36px,6vw,72px);line-height:.95;letter-spacing:-.04em;margin-bottom:20px}
+main{padding:28px 4vw;max-width:1600px;margin:0 auto}h1{font-size:clamp(36px,6vw,72px);line-height:.95;letter-spacing:-.04em;margin-bottom:20px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.bar input{flex:1 1 200px}.on{border-color:var(--y)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:36px 14px}
 .still{position:relative;aspect-ratio:16/9;background:#111;display:flex;align-items:flex-end;padding:14px;overflow:hidden;font-weight:800;font-size:24px;line-height:1.05;color:#777}
@@ -73,7 +73,7 @@ function render(){
   if(tab==='Empresas'){title=L.length+' empresas';h=`<div class="bar">${INT.map(i=>`<button data-chip="${i}" class="${F.i===i?'on':''}">${i} <b class="acc">${C.filter(c=>c.i===i).length}</b></button>`).join('')}</div><div class="grid">${L.map(card).join('')}</div>`}
   else{title='Estudios nuevos';h=L.map(c=>`<div class="row"><div><b>${esc(c.n)}</b><div class="m">${esc(c.ci)} | ${c.z} | ${esc(c.s)}</div></div><div class="act"><a target="_blank" href="${c.w}">Ver trabajo y empleo</a>${INT.slice(0,3).map(i=>`<button data-add="${esc(c.n)}" data-v="${i}">${i}</button>`).join('')}</div></div>`).join('')||'<p class="m">No quedan estudios con estos filtros.</p>'}
  }
- $('#h').textContent=title;$('#bar').innerHTML=bar;$('#out').innerHTML=h;document.body.className=view;
+ $('#h').textContent=title;$('#bar').innerHTML=bar;$('#out').innerHTML=h;document.body.className=view==='list'?'list':'';
  if(tab==='Empresas'&&S.key)document.querySelectorAll('.still').forEach(e=>io.observe(e));
 }
 const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const id=e.target.dataset.id;if(YT[id]||STEAM[id]||!P[id]||tmdb[id]||S.img[id])return;
